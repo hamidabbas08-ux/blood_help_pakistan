@@ -1,3 +1,11 @@
+import 'data/ajk_locations.dart';
+import 'data/gb_locations.dart';
+import 'data/islamabad_locations.dart';
+import 'data/balochistan_locations.dart';
+import 'data/kp_locations.dart';
+import 'data/sindh_locations.dart';
+import 'data/punjab_locations.dart';
+import 'data/pakistan_locations.dart';
 import 'package:flutter/material.dart';
 
 void main() => runApp(const BloodHelpApp());
@@ -39,29 +47,72 @@ class _HomePageState extends State<HomePage> {
   String? province, district, tehsil, blood;
   int selectedTab = 0;
 
-  final provinces = [
-    'Punjab',
-    'Sindh',
-    'Khyber Pakhtunkhwa',
-    'Balochistan',
-    'Islamabad',
-    'Gilgit-Baltistan',
-    'Azad Jammu & Kashmir',
-  ];
+  final provinces = PakistanLocations.provinces;
+  final districts = PakistanLocations.districts;
+  final tehsils = PakistanLocations.tehsils;
 
-  final districts = <String, List<String>>{
-    'Punjab': ['Pakpattan', 'Lahore', 'Faisalabad', 'Multan', 'Rawalpindi'],
-    'Sindh': ['Karachi', 'Hyderabad', 'Sukkur'],
-    'Khyber Pakhtunkhwa': ['Peshawar', 'Mardan', 'Swat'],
-    'Balochistan': ['Quetta', 'Khuzdar', 'Gwadar'],
-    'Islamabad': ['Islamabad'],
-    'Gilgit-Baltistan': ['Gilgit', 'Skardu'],
-    'Azad Jammu & Kashmir': ['Muzaffarabad', 'Mirpur'],
-  };
+  String translateLocation(String name) {
+    if (widget.urdu) {
+      if (name == 'Azad Jammu & Kashmir') {
+        return AjkLocations.translate(name, true);
+      }
+      if (province == 'Azad Jammu & Kashmir') {
+        final translated = AjkLocations.translate(name, true);
+        if (translated != name) return translated;
+      }
+    }
 
-  final tehsils = <String, List<String>>{
-    'Pakpattan': ['Arifwala', 'Pakpattan'],
-  };
+    if (widget.urdu) {
+      if (name == 'Gilgit-Baltistan') {
+        return 'گلگت بلتستان';
+      }
+      if (province == 'Gilgit-Baltistan') {
+        final translated = GbLocations.translate(name, true);
+        if (translated != name) return translated;
+      }
+    }
+
+    if (widget.urdu && name == 'Islamabad') {
+      return IslamabadLocations.translate(name, true);
+    }
+
+    if (widget.urdu) {
+      if (name == 'Balochistan') {
+        return 'بلوچستان';
+      }
+      if (province == 'Balochistan') {
+        final translated = BalochistanLocations.translate(name, true);
+        if (translated != name) return translated;
+      }
+    }
+
+    if (!widget.urdu) return name;
+
+    const regions = <String, String>{
+      'Punjab': 'پنجاب',
+      'Sindh': 'سندھ',
+      'Khyber Pakhtunkhwa': 'خیبر پختونخوا',
+      'Balochistan': 'بلوچستان',
+      'Islamabad': 'اسلام آباد',
+      'Gilgit-Baltistan': 'گلگت بلتستان',
+      'Azad Jammu & Kashmir': 'آزاد جموں و کشمیر',
+    };
+
+    if (regions.containsKey(name)) {
+      return regions[name]!;
+    }
+
+    switch (province) {
+      case 'Punjab':
+        return PunjabLocations.translate(name, true);
+      case 'Sindh':
+        return SindhLocations.translate(name, true);
+      case 'Khyber Pakhtunkhwa':
+        return KpLocations.translate(name, true);
+      default:
+        return name;
+    }
+  }
 
   String tr(String en, String ur) => widget.urdu ? ur : en;
 
@@ -211,7 +262,7 @@ class _HomePageState extends State<HomePage> {
         return DropdownMenuItem(
           value: e,
           child: Text(
-            e,
+            translateLocation(e),
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 13),
           ),
@@ -393,7 +444,11 @@ class _HomePageState extends State<HomePage> {
                   dropdown(
                     tr('Tehsil', 'تحصیل'),
                     tehsil,
-                    tehsils[district] ?? [],
+                    province == 'Balochistan'
+                        ? (BalochistanLocations.tehsils[district] ?? [])
+                        : (province == 'Gilgit-Baltistan'
+                              ? (GbLocations.tehsils[district] ?? [])
+                              : (tehsils[district] ?? [])),
                     (v) => setState(() => tehsil = v),
                   ),
                   const SizedBox(height: 10),

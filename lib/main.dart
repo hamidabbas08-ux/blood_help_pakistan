@@ -1,3 +1,4 @@
+import 'screens/donor_registration.dart';
 import 'data/ajk_locations.dart';
 import 'data/gb_locations.dart';
 import 'data/islamabad_locations.dart';
@@ -351,7 +352,11 @@ class _HomePageState extends State<HomePage> {
                   'Donate Blood',
                   'خون عطیہ کریں',
                   const Color(0xFFC81020),
-                  () => openFeature('Donor Registration', 'ڈونر رجسٹریشن'),
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => DonorRegistrationPage(urdu: widget.urdu),
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 actionCard(
@@ -485,8 +490,8 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 8),
                   Text(
                     tr(
-                      'Sample locations only — complete Pakistan data will be added.',
-                      'ابھی چند مثالی مقامات ہیں، پاکستان کا مکمل ڈیٹابیس بعد میں شامل ہوگا۔',
+                      'Select your location and blood group.',
+                      'اپنا علاقہ اور بلڈ گروپ منتخب کریں۔',
                     ),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 11, color: Colors.grey),
